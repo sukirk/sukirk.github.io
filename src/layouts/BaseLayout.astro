@@ -1,20 +1,22 @@
 ---
 import 'katex/dist/katex.min.css'
 import '../styles/global.css'
+import '../styles/theme.css'
+import { site } from '../lib/site'
+import { withBase } from '../lib/paths'
 
 interface Props {
   title: string
   description?: string
 }
 
-const { title, description = '在 gonote 里写作，通过 gonotex 发布到 GitHub Pages。' } = Astro.props
-const base = import.meta.env.BASE_URL.replace(/\/+$/, '')
-const homeHref = `${base}/`
-const blogHref = `${base}/blog/`
+const { title, description = site.description } = Astro.props
+const homeHref = withBase('')
+const blogHref = withBase('blog/')
+const year = new Date().getFullYear()
 ---
-
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme={site.theme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,9 +26,13 @@ const blogHref = `${base}/blog/`
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href={homeHref}>我的博客</a>
+      <a class="brand" href={homeHref}>{site.title}</a>
       <nav class="site-nav" aria-label="主导航">
+        <a href={homeHref}>首页</a>
         <a href={blogHref}>全部文章</a>
+        {site.repoUrl && (
+          <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        )}
       </nav>
     </header>
 
@@ -35,7 +41,11 @@ const blogHref = `${base}/blog/`
     </main>
 
     <footer class="site-footer">
-      <p>由 gonote 笔记发布 · Astro · GitHub Pages</p>
+      <p>
+        © {year}
+        {site.author && <span>{site.author} · </span>}
+        由 gonote 笔记发布 · Astro · GitHub Pages
+      </p>
     </footer>
 
     <dialog id="lightbox" class="lightbox" aria-label="图片预览">

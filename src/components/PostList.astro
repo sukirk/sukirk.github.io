@@ -2,13 +2,19 @@
 import { getCollection } from 'astro:content'
 import { formatDate, postHref } from '../lib/paths'
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+interface Props {
+  limit?: number
+}
+
+const { limit } = Astro.props
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 )
+const posts = typeof limit === 'number' && limit > 0 ? allPosts.slice(0, limit) : allPosts
 ---
 
 {posts.length === 0 ? (
-  <p>还没有文章。在 gonotex 里右键 `blogs/` 下的笔记，选择「发布/更新到博客」。</p>
+  <p class="empty-state">还没有文章。在 gonotex 的博客设置里保存配置后，会自动创建并发布第一篇 HELLO WORLD 文章；也可以右键 `blogs/` 下的笔记选择「发布到博客」。</p>
 ) : (
   <ul class="post-list">
     {posts.map((post) => (
@@ -26,7 +32,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
             </span>
           )}
         </div>
-        {post.data.description && <p>{post.data.description}</p>}
+        {post.data.description && <p class="post-description">{post.data.description}</p>}
       </li>
     ))}
   </ul>

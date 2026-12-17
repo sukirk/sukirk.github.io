@@ -1,9 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PostList from '../components/PostList.astro'
+import { withBase } from '../lib/paths'
+import { site } from '../lib/site'
 ---
 
-<BaseLayout title="我的博客">
-  <h1 class="page-title">最近的文章</h1>
-  <PostList />
+<BaseLayout title={site.title}>
+  <section class="site-hero">
+    <p class="site-kicker">个人博客 · 最近更新</p>
+    <h1 class="hero-title">{site.title}</h1>
+    <p class="hero-description">{site.description}</p>
+  </section>
+  <div class="section-head">
+    <h2>最近的文章</h2>
+    <a href={withBase('blog/')}>全部文章 →</a>
+  </div>
+  <PostList limit={6} />
 </BaseLayout>
