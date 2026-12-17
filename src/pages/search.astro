@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { site } from '../lib/site'
+import { withBase } from '../lib/paths'
+
+const indexHref = withBase('search-index.json')
+---
+
+<BaseLayout title={`搜索 · ${site.title}`} description={`搜索 ${site.title} 的文章`}>
+  <header class="page-heading">
+    <p class="site-kicker">Search</p>
+    <h1 class="page-title">搜索</h1>
+  </header>
+  <div class="site-search" data-index={indexHref}>
+    <form class="site-search-form" role="search" onsubmit="return false">
+      <input
+        id="site-search-input"
+        class="site-search-input"
+        type="search"
+        name="q"
+        placeholder="搜索标题、标签或正文…"
+        autocomplete="off"
+        autofocus
+        aria-label="搜索文章"
+      />
+    </form>
+    <p id="site-search-status" class="site-search-status" role="status"></p>
+    <ol id="site-search-results" class="site-search-results"></ol>
+  </div>
+</BaseLayout>
+
+<script>
+  function setupSiteSearch() {
+    const root = document.querySelector<HTMLElement>('.site-search')
+    const input = document.querySelector<HTMLInputElement>('#site-search-input')
+    const status = document.querySelector<HTMLElement>('#site-search-status')
+    const list = document.querySelector<HTMLElement>('#site-search-results')
+    if (!root || !input || !status || !list || !root.dataset.index) return
+    type Item = { title: string; description: string; tags: string[]; url: string; date: string; text: string }
+    let indexPromise: Promise<Item[]> | null = null
+    let timer = 0
+    let requestId = 0
+
+    function loadIndex() {
+      if (!indexPromise) {
+        indexPromise = fetch(root.dataset.index, { headers: { accept: 'application/json' } })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status)
+            return res.json() as Promise<Item[]>
+          })
+          .catch((error) => {
+            indexPromise = null
+            throw error
+          })
+      }
+      return indexPromise
+    }
+
+    function normalize(value: unknown) {
+      return String(value || '').toLowerCase()
+    }
+
+    function scoreOf(item: Item, terms: string[]) {
+      const title = normalize(item.title)
+      const description = normalize(item.description)
+      const tags = normalize((item.tags || []).join(' '))
+      const text = normalize(item.text)
+      const haystack = title + ' ' + description + ' ' + tags + ' ' + text
+      if (!terms.every((term) => haystack.includes(term))) return 0
+      let score = 0
+      for (const term of terms) {
+        if (title.includes(term)) score += 8
+        if (tags.includes(term)) score += 5
+        if (description.includes(term)) score += 3
+        if (text.includes(term)) score += 1
+      }
+      return score
+    }
+
+    function snippetOf(item: Item, terms: string[]) {
+      const source = item.text || item.description || ''
+      if (!source) return ''
+      const lower = source.toLowerCase()
+      let at = -1
+      for (const term of terms) {
+        const found = lower.indexOf(term)
+        if (found >= 0 && (at < 0 || found < at)) at = found
+      }
+      if (at < 0) return source.slice(0, 180) + (source.length > 180 ? '…' : '')
+      const start = Math.max(0, at - 44)
+      const end = Math.min(source.length, start + 190)
+      return (start > 0 ? '…' : '') + source.slice(start, end) + (end < source.length ? '…' : '')
+    }
+
+    function appendHighlighted(container: HTMLElement, text: string, terms: string[]) {
+      const lower = text.toLowerCase()
+      let position = 0
+      while (position < text.length) {
+        let next = -1
+        let length = 0
+        for (const term of terms) {
+          const found = lower.indexOf(term, position)
+          if (found >= 0 && (next < 0 || found < next)) {
+            next = found
+            length = term.length
+          }
+        }
+        if (next < 0) {
+          container.append(document.createTextNode(text.slice(position)))
+          break
+        }
+        if (next > position) container.append(document.createTextNode(text.slice(position, next)))
+        const mark = document.createElement('mark')
+        mark.textContent = text.slice(next, next + length)
+        container.append(mark)
+        position = next + length
+      }
+    }
+
+    function render(items: Item[], terms: string[]) {
+      list.replaceChildren()
+      if (!terms.length) {
+        status.textContent = `输入关键词搜索 ${items.length} 篇文章。`
+        return
+      }
+      const ranked = items
+        .map((item) => ({ item, score: scoreOf(item, terms) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, 'zh-CN'))
+        .slice(0, 40)
+      if (!ranked.length) {
+        status.textContent = '没有找到匹配的文章。'
+        return
+      }
+      status.textContent = `找到 ${ranked.length} 篇文章。`
+      for (const entry of ranked) {
+        const li = document.createElement('li')
+        li.className = 'site-search-result'
+        const article = document.createElement('article')
+        const heading = document.createElement('h2')
+        const link = document.createElement('a')
+        link.href = entry.item.url
+        appendHighlighted(link, entry.item.title, terms)
+        heading.append(link)
+        const meta = document.createElement('div')
+        meta.className = 'post-meta'
+        const time = document.createElement('time')
+        time.textContent = entry.item.date
+        meta.append(time)
+        if (entry.item.tags && entry.item.tags.length) {
+          const tags = document.createElement('span')
+          tags.className = 'post-tags'
+          for (const tag of entry.item.tags) {
+            const item = document.createElement('span')
+            item.className = 'tag'
+            item.textContent = '#' + tag
+            tags.append(item)
+          }
+          meta.append(tags)
+        }
+        const snippet = document.createElement('p')
+        snippet.className = 'site-search-snippet'
+        appendHighlighted(snippet, snippetOf(entry.item, terms), terms)
+        article.append(heading, meta, snippet)
+        li.append(article)
+        list.append(li)
+      }
+    }
+
+    function syncUrl(query: string) {
+      const url = new URL(window.location.href)
+      if (query) url.searchParams.set('q', query)
+      else url.searchParams.delete('q')
+      window.history.replaceState(null, '', url)
+    }
+
+    async function run(rawQuery: string) {
+      const query = rawQuery.trim()
+      syncUrl(query)
+      const current = ++requestId
+      const terms = [...new Set(normalize(query).split(/\s+/).filter(Boolean))]
+      if (!terms.length) {
+        status.textContent = '正在读取文章索引…'
+        list.replaceChildren()
+        try {
+          const items = await loadIndex()
+          if (current === requestId) render(items, [])
+        } catch (error) {
+          if (current === requestId) status.textContent = '读取文章索引失败。'
+        }
+        return
+      }
+      status.textContent = '正在搜索…'
+      try {
+        const items = await loadIndex()
+        if (current === requestId) render(items, terms)
+      } catch (error) {
+        if (current === requestId) status.textContent = '读取文章索引失败。'
+      }
+    }
+
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => void run(input.value), 120)
+    })
+    const params = new URLSearchParams(window.location.search)
+    const initial = params.get('q') || ''
+    if (initial) {
+      input.value = initial
+      void run(initial)
+    } else {
+      void run('')
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupSiteSearch)
+  else setupSiteSearch()
+</script>

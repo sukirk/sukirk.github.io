@@ -3,17 +3,131 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PostList from '../components/PostList.astro'
 import { withBase } from '../lib/paths'
 import { site } from '../lib/site'
+
+const theme = site.theme || 'astropaper'
+const blogHref = withBase('blog/')
+const repoHref = site.repoUrl || ''
+const variant =
+  theme === 'astropaper' || theme === 'astrofy'
+    ? 'rows'
+    : theme === 'retypeset'
+      ? 'index'
+      : theme === 'vignette'
+        ? 'tiles'
+        : theme === 'awai'
+          ? 'media'
+          : theme === 'astrowind'
+            ? 'landing'
+            : 'cards'
+const limit = theme === 'astrowind' ? 6 : 6
 ---
 
 <BaseLayout title={site.title}>
-  <section class="site-hero">
-    <p class="site-kicker">个人博客 · 最近更新</p>
-    <h1 class="hero-title">{site.title}</h1>
-    <p class="hero-description">{site.description}</p>
-  </section>
-  <div class="section-head">
-    <h2>最近的文章</h2>
-    <a href={withBase('blog/')}>全部文章 →</a>
-  </div>
-  <PostList limit={6} />
+  {theme === 'astropaper' ? (
+    <section class="home-intro">
+      <h1 class="home-title">{site.title}</h1>
+      <p class="home-description">{site.description}</p>
+      <div class="home-links">
+        <a href={blogHref}>全部文章</a>
+        {repoHref && <a href={repoHref} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+      </div>
+    </section>
+    <div class="section-head">
+      <h2>最新文章</h2>
+      <a href={blogHref}>全部文章 →</a>
+    </div>
+    <PostList limit={limit} variant={variant} />
+  ) : theme === 'retypeset' ? (
+    <>
+      <section class="book-intro">
+        <p class="site-kicker">文章与笔记</p>
+        <h1 class="hero-title">{site.title}</h1>
+        <p class="hero-description">{site.description}</p>
+      </section>
+      <div class="section-head">
+        <h2>目录</h2>
+        <a href={blogHref}>全部文章 →</a>
+      </div>
+      <PostList limit={limit} variant={variant} />
+    </>
+  ) : theme === 'vignette' ? (
+    <>
+      <section class="vignette-intro">
+        <div>
+          <h1 class="home-title">{site.title}</h1>
+          <p class="home-description">{site.description}</p>
+        </div>
+        <a class="vignette-all" href={blogHref}>全部文章 →</a>
+      </section>
+      <section class="vignette-panel">
+        <div class="section-head">
+          <h2>文章</h2>
+          <a href={blogHref}>全部文章 →</a>
+        </div>
+        <PostList limit={limit} variant={variant} />
+      </section>
+    </>
+  ) : theme === 'awai' ? (
+    <>
+      <section class="awai-intro">
+        <p class="site-kicker">WELCOME TO MY BLOG</p>
+        <h1 class="hero-title">{site.title}</h1>
+        <p class="hero-description">{site.description}</p>
+      </section>
+      <div class="section-head">
+        <h2>文章</h2>
+        <a href={blogHref}>全部文章 →</a>
+      </div>
+      <PostList limit={limit} variant={variant} />
+    </>
+  ) : theme === 'fuwari' ? (
+    <>
+      <section class="fuwari-banner">
+        <div class="fuwari-banner-text">
+          <p class="site-kicker">个人博客</p>
+          <h1 class="hero-title">{site.title}</h1>
+          <p class="hero-description">{site.description}</p>
+        </div>
+        <a class="fuwari-more" href={blogHref}>全部文章 →</a>
+      </section>
+      <div class="section-head">
+        <h2>最新文章</h2>
+      </div>
+      <PostList limit={limit} variant={variant} />
+    </>
+  ) : theme === 'astrowind' ? (
+    <>
+      <section class="landing-hero">
+        <p class="site-kicker">PERSONAL BLOG</p>
+        <h1 class="hero-title">{site.title}</h1>
+        <p class="hero-description">{site.description}</p>
+        <div class="hero-actions">
+          <a class="button primary" href={blogHref}>阅读全部文章</a>
+          {repoHref && <a class="button ghost" href={repoHref} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+        </div>
+      </section>
+      <div class="section-head landing-section-head">
+        <h2>最新文章</h2>
+        <a href={blogHref}>全部文章 →</a>
+      </div>
+      <PostList limit={limit} variant={variant} />
+    </>
+  ) : (
+    <>
+      <section class="profile-hero">
+        <p class="site-kicker">Hey there 👋</p>
+        <h1 class="hero-title">我是 {site.title}</h1>
+        <p class="hero-description">{site.description}</p>
+        <div class="hero-actions">
+          <a class="button primary" href={blogHref}>阅读文章</a>
+          {repoHref && <a class="button ghost" href={repoHref} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+        </div>
+      </section>
+      <div class="section-head">
+        <h2>最新文章</h2>
+        <a href={blogHref}>全部文章 →</a>
+      </div>
+      <PostList limit={limit} variant={variant} />
+    </>
+  )}
 </BaseLayout>

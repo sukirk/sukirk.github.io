@@ -1,236 +1,49 @@
-/* 作品集 · Showcase — airy card grid, brand chip, gradient hero. */
+/* AstroPaper — official Astro community theme. Minimal single column with a
+   quiet header, large intro and a clean article list. */
 :root {
-  color-scheme: light dark;
-  --bg: #f5f8fd;
-  --bg-soft: #eaf1fb;
+  color-scheme: light;
+  --bg: #fefbfb;
+  --bg-soft: #f7f2f2;
   --surface: #ffffff;
-  --surface-strong: #ffffff;
-  --text: #0f172a;
-  --text-soft: #334155;
-  --muted: #64748b;
-  --border: #dfe7f3;
-  --border-strong: #c5d4ea;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #e8f0ff;
+  --text: #1c1c1c;
+  --text-soft: #333333;
+  --muted: #6b6b6b;
+  --border: #e5e5e5;
+  --border-strong: #cfcfcf;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eef2ff;
   --accent-contrast: #ffffff;
-  --code-bg: #eff4fb;
-  --shadow: 0 18px 50px rgb(15 23 42 / 0.16);
-  --radius: 16px;
-  --radius-sm: 12px;
-  --content-width: 980px;
-  --page-pad: 1.35rem;
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-display: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --code-bg: #f4f4f5;
+  --radius: 8px;
+  --content-width: 720px;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --line-height: 1.72;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1120;
-    --bg-soft: #111a2e;
-    --surface: #121c31;
-    --surface-strong: #18243c;
-    --text: #eaf1ff;
-    --text-soft: #c3d0e6;
-    --muted: #8fa2bf;
-    --border: #23324d;
-    --border-strong: #334867;
-    --accent: #6ea0ff;
-    --accent-hover: #8ab4ff;
-    --accent-soft: #1a2b4c;
-    --accent-contrast: #081020;
-    --code-bg: #16233c;
-    --shadow: 0 22px 55px rgb(0 0 0 / 0.5);
-  }
-}
+body { background: var(--bg); }
 
-body {
-  background-image:
-    radial-gradient(58rem 28rem at 78% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-    radial-gradient(42rem 24rem at 4% 4%, color-mix(in srgb, #22d3ee 12%, transparent), transparent 65%);
-  background-repeat: no-repeat;
-}
+.site-header { padding-block: 1.15rem; }
+.brand { font-size: 1.2rem; font-weight: 750; letter-spacing: -0.02em; }
+.site-nav a { color: var(--text-soft); font-size: 0.86rem; }
 
-.site-header {
-  padding-block: 1rem;
-  gap: 1.5rem;
-}
-
-.brand {
-  padding: 0.4rem 0.78rem;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 28%, transparent);
-}
-
-.brand:hover {
-  background: var(--accent-hover);
-  text-decoration: none;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.site-nav a {
-  padding: 0.32rem 0.72rem;
-  border-radius: 999px;
-  color: var(--text-soft);
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.site-nav a:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.site-hero {
-  padding: 4.6rem 0 2.8rem;
-  max-width: 46rem;
-}
-
-.site-kicker {
-  display: inline-flex;
-  padding: 0.28rem 0.72rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  color: var(--accent);
-  backdrop-filter: blur(8px);
-}
-
-.hero-title {
-  font-size: clamp(2.6rem, 6.4vw, 4.3rem);
-  font-weight: 850;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
-  background: linear-gradient(110deg, var(--text) 25%, color-mix(in srgb, var(--accent) 82%, var(--text)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-description {
-  max-width: 38rem;
-  margin-top: 1.15rem;
-  color: var(--muted);
-  font-size: 1.08rem;
-  line-height: 1.75;
-}
-
-.section-head {
-  margin-bottom: 1rem;
-}
-
-.section-head h2 {
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.post-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
-}
-
-.post-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 1.45rem 1.5rem 1.35rem;
-  border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.post-card:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  box-shadow: 0 16px 34px color-mix(in srgb, var(--accent) 13%, transparent);
-}
-
-.post-card h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-}
-
-.post-card h2 a {
-  color: var(--text);
-}
-
-.post-card h2 a:hover {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.post-description {
-  flex: 1;
-  color: var(--muted);
-  font-size: 0.93rem;
-  line-height: 1.68;
-}
-
-.post-meta {
-  order: 3;
-  margin-top: 0.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--border);
-}
-
-.tag {
-  font-weight: 500;
-}
-
-.post-card h2 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.post-body {
-  margin-top: 2.2rem;
-  padding: 2.4rem clamp(1.15rem, 4vw, 3.2rem);
-  border-radius: calc(var(--radius) + 2px);
-  box-shadow: 0 2px 4px rgb(15 23 42 / 0.04);
-}
-
-.post-header .post-title {
-  font-weight: 850;
-  letter-spacing: -0.035em;
-}
-
-.prose h2,
-.prose h3 {
-  letter-spacing: -0.015em;
-}
-
-.prose blockquote {
-  padding: 0.8rem 1.1rem;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 10px 10px 0;
-  background: var(--accent-soft);
-  color: var(--text-soft);
-}
-
-@media (max-width: 720px) {
-  .post-list {
-    grid-template-columns: 1fr;
-  }
-  .site-hero {
-    padding-top: 3.2rem;
-  }
-}
+.home-intro { padding: 3.3rem 0 1.6rem; }
+.home-title { margin: 0 0 0.9rem; font-size: clamp(2.2rem, 5.4vw, 3rem); line-height: 1.08; letter-spacing: -0.04em; }
+.home-description { margin: 0; max-width: 40rem; color: var(--text-soft); font-size: 1.02rem; }
+.home-links { display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.9rem; }
+.home-links a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 0.2em; }
+.section-head { margin-top: 1.4rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+.section-head h2 { font-size: 0.98rem; }
+.post-list.is-rows { gap: 0; border-top: 1px solid var(--border); }
+.post-list.is-rows .post-card { padding: 1.05rem 0 1.1rem; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.post-list.is-rows .post-card h2 { margin-bottom: 0.3rem; font-size: 1.12rem; font-weight: 650; }
+.post-list.is-rows .post-meta { font-size: 0.78rem; }
+.post-list.is-rows .post-description { margin-top: 0.4rem; color: var(--text-soft); font-size: 0.9rem; }
+.tag { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.post-body { margin-top: 1.6rem; border-radius: 8px; }
+.post-header { border-bottom: 1px solid var(--border); }
+.post-header .post-title { font-size: clamp(1.8rem, 4vw, 2.35rem); font-weight: 750; }
+.prose { font-size: 1rem; }
+.prose blockquote { color: var(--text-soft); }
+.site-footer { font-size: 0.78rem; }
+@media (max-width: 640px) { .home-intro { padding-top: 2.2rem; } }

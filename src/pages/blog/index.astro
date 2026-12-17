@@ -2,9 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PostList from '../../components/PostList.astro'
 import { site } from '../../lib/site'
+
+const theme = site.theme || 'astropaper'
+const variant =
+  theme === 'astropaper' || theme === 'astrofy'
+    ? 'rows'
+    : theme === 'retypeset'
+      ? 'index'
+      : theme === 'vignette'
+        ? 'tiles'
+        : theme === 'awai'
+          ? 'media'
+          : theme === 'astrowind'
+            ? 'landing'
+            : 'cards'
 ---
 
 <BaseLayout title={`全部文章 · ${site.title}`}>
-  <h1 class="page-title">全部文章</h1>
-  <PostList />
+  <header class="page-heading">
+    <p class="site-kicker">{theme === 'vignette' ? 'Posts' : 'Archive'}</p>
+    <h1 class="page-title">全部文章</h1>
+  </header>
+  <PostList variant={variant} />
 </BaseLayout>
