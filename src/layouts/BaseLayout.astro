@@ -2,8 +2,10 @@
 import 'katex/dist/katex.min.css'
 import '../styles/global.css'
 import '../styles/theme.css'
+import SiteNav from '../components/SiteNav.astro'
+import SiteFooter from '../components/SiteFooter.astro'
 import { site } from '../lib/site'
-import { withBase } from '../lib/paths'
+import { aboutHref, tagsHref, withBase } from '../lib/paths'
 
 interface Props {
   title: string
@@ -14,9 +16,9 @@ const { title, description = site.description } = Astro.props
 const homeHref = withBase('')
 const blogHref = withBase('blog/')
 const searchHref = withBase('search/')
-const year = new Date().getFullYear()
 const theme = site.theme || 'astropaper'
 const initial = (site.title || 'B').trim().slice(0, 1).toUpperCase()
+const avatar = site.settings.avatar
 const shellClass =
   theme === 'fuwari'
     ? 'shell-profile shell-fuwari'
@@ -25,7 +27,17 @@ const shellClass =
       : theme === 'retypeset'
         ? 'shell-book'
         : 'shell-top shell-' + theme
+
+const navItems = []
+if (site.settings['nav.home']) navItems.push({ href: homeHref, label: '首页' })
+if (site.settings['nav.blog']) navItems.push({ href: blogHref, label: '全部文章' })
+if (site.settings['features.tags'] && site.settings['nav.tags']) navItems.push({ href: tagsHref(), label: '标签' })
+if (site.settings['nav.about']) navItems.push({ href: aboutHref(), label: '关于' })
+if (site.settings['nav.search']) navItems.push({ href: searchHref, label: '搜索' })
+if (site.settings['nav.repo'] && site.repoUrl) navItems.push({ href: site.repoUrl, label: 'GitHub ↗', external: true })
+const showProfile = site.settings['home.showProfile']
 ---
+
 <!doctype html>
 <html lang="zh-CN" data-theme={theme}>
   <head>
@@ -39,51 +51,52 @@ const shellClass =
     {theme === 'astrofy' ? (
       <div class="site-shell profile-shell">
         <aside class="site-sidebar astrofy-sidebar">
-          <a class="sidebar-avatar" href={homeHref} aria-label={site.title}>{initial}</a>
-          <a class="brand sidebar-brand" href={homeHref}>{site.title}</a>
-          <p class="sidebar-desc">{site.description}</p>
-          <nav class="site-nav sidebar-nav" aria-label="主导航">
-            <a href={homeHref}>首页</a>
-            <a href={blogHref}>全部文章</a>
-            <a href={searchHref}>搜索</a>
-            {site.repoUrl && <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-          </nav>
+          {showProfile && (
+            <>
+              {avatar ? (
+                <a class="sidebar-avatar has-image" href={homeHref} aria-label={site.title}>
+                  <img src={avatar} alt="" loading="lazy" decoding="async" />
+                </a>
+              ) : (
+                <a class="sidebar-avatar" href={homeHref} aria-label={site.title}>{initial}</a>
+              )}
+              <a class="brand sidebar-brand" href={homeHref}>{site.title}</a>
+              <p class="sidebar-desc">{site.settings.bio || site.description}</p>
+            </>
+          )}
+          <SiteNav items={navItems} className="site-nav sidebar-nav" label="主导航" />
         </aside>
         <div class="site-main">
           <main><slot /></main>
-          <footer class="site-footer">
-            <p>© {year} {site.title} · 由 gonote 笔记发布 · Astro · GitHub Pages</p>
-          </footer>
+          <SiteFooter />
         </div>
       </div>
     ) : theme === 'fuwari' ? (
       <>
         <header class="site-header fuwari-header">
           <a class="brand" href={homeHref}>{site.title}</a>
-          <nav class="site-nav" aria-label="主导航">
-            <a href={homeHref}>首页</a>
-            <a href={blogHref}>全部文章</a>
-            <a href={searchHref}>搜索</a>
-            {site.repoUrl && <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-          </nav>
+          <SiteNav items={navItems} />
         </header>
         <div class="site-shell profile-shell">
           <aside class="site-sidebar fuwari-sidebar">
-            <div class="sidebar-avatar" aria-hidden="true">{initial}</div>
-            <strong class="sidebar-brand">{site.title}</strong>
-            <p class="sidebar-desc">{site.description}</p>
-            <nav class="site-nav sidebar-nav" aria-label="侧栏导航">
-              <a href={homeHref}>首页</a>
-              <a href={blogHref}>全部文章</a>
-              <a href={searchHref}>搜索</a>
-              {site.repoUrl && <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-            </nav>
+            {showProfile && (
+              <>
+                {avatar ? (
+                  <div class="sidebar-avatar has-image" aria-hidden="true">
+                    <img src={avatar} alt="" loading="lazy" decoding="async" />
+                  </div>
+                ) : (
+                  <div class="sidebar-avatar" aria-hidden="true">{initial}</div>
+                )}
+                <strong class="sidebar-brand">{site.title}</strong>
+                <p class="sidebar-desc">{site.settings.bio || site.description}</p>
+              </>
+            )}
+            <SiteNav items={navItems} className="site-nav sidebar-nav" label="侧栏导航" />
           </aside>
           <div class="site-main">
             <main><slot /></main>
-            <footer class="site-footer">
-              <p>© {year} {site.title} · 由 gonote 笔记发布 · Astro · GitHub Pages</p>
-            </footer>
+            <SiteFooter />
           </div>
         </div>
       </>
@@ -93,42 +106,24 @@ const shellClass =
           <main><slot /></main>
           <aside class="book-aside">
             <a class="brand book-brand" href={homeHref}>{site.title}</a>
-            <p class="book-tagline">{site.description}</p>
-            <nav class="site-nav book-nav" aria-label="侧栏导航">
-              <a href={homeHref}>首页</a>
-              <a href={blogHref}>全部文章</a>
-              <a href={searchHref}>搜索</a>
-              {site.repoUrl && <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-            </nav>
+            <p class="book-tagline">{site.settings.heroDescription || site.description}</p>
+            <SiteNav items={navItems} className="site-nav book-nav" label="侧栏导航" />
           </aside>
         </div>
-        <footer class="site-footer">
-          <p>© {year} {site.title} · 由 gonote 笔记发布 · Astro · GitHub Pages</p>
-        </footer>
+        <SiteFooter />
       </>
     ) : (
       <div class="page-shell">
         <header class="site-header">
           <a class="brand" href={homeHref}>{site.title}</a>
-          <nav class="site-nav" aria-label="主导航">
-            <a href={homeHref}>首页</a>
-            <a href={blogHref}>全部文章</a>
-            <a href={searchHref}>搜索</a>
-            {site.repoUrl && <a href={site.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-          </nav>
+          <SiteNav items={navItems} />
         </header>
 
         <main>
           <slot />
         </main>
 
-        <footer class="site-footer">
-          <p>
-            © {year}
-            {site.author && <span>{site.author} · </span>}
-            由 gonote 笔记发布 · Astro · GitHub Pages
-          </p>
-        </footer>
+        <SiteFooter />
       </div>
     )}
 

@@ -1,0 +1,27 @@
+---
+export interface NavItem {
+  href: string
+  label: string
+  external?: boolean
+}
+
+interface Props {
+  items: NavItem[]
+  className?: string
+  label?: string
+}
+
+const { items, className = 'site-nav', label = '主导航' } = Astro.props
+---
+
+{items.length > 0 && (
+  <nav class={className} aria-label={label}>
+    {items.map((item) =>
+      item.external ? (
+        <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
+      ) : (
+        <a href={item.href}>{item.label}</a>
+      ),
+    )}
+  </nav>
+)}

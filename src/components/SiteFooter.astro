@@ -1,0 +1,9 @@
+---
+import { footerText } from '../lib/site'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer">
+  <p>{footerText(year)}</p>
+</footer>

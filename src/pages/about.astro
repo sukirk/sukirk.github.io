@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { renderMarkdown } from '../lib/markdown'
+import { authorName, site } from '../lib/site'
+
+const title = site.settings.aboutTitle || '关于'
+const author = authorName()
+const avatar = site.settings.avatar
+const body = site.settings.aboutBody || site.settings.bio || site.description
+const html = await renderMarkdown(body)
+---
+
+<BaseLayout title={`${title} · ${site.title}`}>
+  <header class="page-heading">
+    <p class="site-kicker">About</p>
+    <h1 class="page-title">{title}</h1>
+  </header>
+  <article class="post-body about-page">
+    <div class="about-author">
+      {avatar ? (
+        <img class="about-avatar" src={avatar} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <span class="about-avatar" aria-hidden="true">{(author || 'A').trim().slice(0, 1).toUpperCase()}</span>
+      )}
+      <div>
+        <strong>{author}</strong>
+        {site.settings.bio && site.settings.aboutBody && <p>{site.settings.bio}</p>}
+      </div>
+    </div>
+    {html ? <div class="prose" set:html={html} /> : null}
+  </article>
+</BaseLayout>

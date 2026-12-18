@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content'
-import { formatDate, postHref } from '../lib/paths'
+import { formatDate, postHref, tagHref } from '../lib/paths'
+import { readingLabel, readingMinutes } from '../lib/reading'
+import { site } from '../lib/site'
 
 interface Props {
   limit?: number
@@ -13,28 +15,34 @@ const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 )
 const posts = typeof limit === 'number' && limit > 0 ? allPosts.slice(0, limit) : allPosts
+const showTags = site.settings['features.tags']
+const showReading = site.settings['features.readingTime']
 ---
 
 {posts.length === 0 ? (
   <p class="empty-state">还没有文章。在 gonotex 里发布 <code>blogs/</code> 下的笔记，或在设置中勾选「发布 HELLO WORLD 测试文章」后保存。</p>
 ) : (
   <ul class={`post-list is-${variant}`}>
-    {posts.map((post) => (
-      <li class="post-card">
-        {showHeading && <h3 class="post-card-title"><a href={postHref(post.id)}>{post.data.title}</a></h3>}
-        {!showHeading && <h2><a href={postHref(post.id)}>{post.data.title}</a></h2>}
-        <div class="post-meta">
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-          {post.data.tags && post.data.tags.length > 0 && (
-            <span class="post-tags">
-              {post.data.tags.map((tag) => (
-                <span class="tag">#{tag}</span>
-              ))}
-            </span>
-          )}
-        </div>
-        {post.data.description && <p class="post-description">{post.data.description}</p>}
-      </li>
-    ))}
+    {posts.map((post) => {
+      const minutes = showReading ? readingMinutes((post as { body?: string }).body) : 0
+      return (
+        <li class="post-card">
+          {showHeading && <h3 class="post-card-title"><a href={postHref(post.id)}>{post.data.title}</a></h3>}
+          {!showHeading && <h2><a href={postHref(post.id)}>{post.data.title}</a></h2>}
+          <div class="post-meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            {minutes > 0 && <span class="post-reading">{readingLabel(minutes)}</span>}
+            {showTags && post.data.tags && post.data.tags.length > 0 && (
+              <span class="post-tags">
+                {post.data.tags.map((tag) => (
+                  <a class="tag" href={tagHref(tag)}>#{tag}</a>
+                ))}
+              </span>
+            )}
+          </div>
+          {post.data.description && <p class="post-description">{post.data.description}</p>}
+        </li>
+      )
+    })}
   </ul>
 )}

@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { formatDate, postHref, tagAnchor } from '../lib/paths'
+import { site } from '../lib/site'
+
+const title = site.settings.tagsTitle || '标签'
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+)
+const groups = new Map<string, typeof posts>()
+for (const post of posts) {
+  for (const tag of post.data.tags || []) {
+    const list = groups.get(tag) || []
+    list.push(post)
+    groups.set(tag, list)
+  }
+}
+const tags = [...groups.entries()]
+  .map(([tag, items]) => ({ tag, items }))
+  .sort((a, b) => b.items.length - a.items.length || a.tag.localeCompare(b.tag))
+---
+
+<BaseLayout title={`${title} · ${site.title}`}>
+  <header class="page-heading">
+    <p class="site-kicker">Tags</p>
+    <h1 class="page-title">{title}</h1>
+  </header>
+  {tags.length === 0 ? (
+    <p class="empty-state">还没有带标签的文章。在笔记 frontmatter 的 <code>tags</code> 里加上标签后再发布。</p>
+  ) : (
+    <>
+      <div class="tag-cloud">
+        {tags.map(({ tag, items }) => (
+          <a class="tag-cloud-chip" href={`#${tagAnchor(tag)}`}>
+            #{tag}<span>{items.length}</span>
+          </a>
+        ))}
+      </div>
+      <div class="tag-groups">
+        {tags.map(({ tag, items }) => (
+          <section class="tag-group" id={tagAnchor(tag)}>
+            <div class="tag-group-head">
+              <h2>#{tag}</h2>
+              <span>{items.length} 篇文章</span>
+            </div>
+            <ul class="tag-post-list">
+              {items.map((post) => (
+                <li>
+                  <a href={postHref(post.id)}>{post.data.title}</a>
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  )}
+</BaseLayout>

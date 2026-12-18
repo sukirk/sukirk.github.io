@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { formatDate, postSlug, withBase } from '../../lib/paths'
+import { formatDate, postHref, postSlug, tagHref, withBase } from '../../lib/paths'
+import { readingLabel, readingMinutes } from '../../lib/reading'
 import { site } from '../../lib/site'
 
 export async function getStaticPaths() {
@@ -16,6 +17,22 @@ const { post } = Astro.props
 const { Content } = await render(post)
 const formatted = formatDate(post.data.pubDate)
 const backHref = withBase('blog/')
+const minutes = site.settings['features.readingTime'] ? readingMinutes((post as { body?: string }).body) : 0
+const showTags = site.settings['features.tags']
+const allPosts = site.settings['features.related']
+  ? (await getCollection('blog', ({ data }) => !data.draft))
+      .filter((item) => item.id !== post.id)
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  : []
+const tags = post.data.tags || []
+const related = allPosts
+  .map((item) => ({
+    post: item,
+    shared: (item.data.tags || []).filter((tag) => tags.includes(tag)).length,
+  }))
+  .filter((item) => item.shared > 0)
+  .sort((a, b) => b.shared - a.shared)
+  .slice(0, 3)
 ---
 
 <BaseLayout title={`${post.data.title} · ${site.title}`} description={post.data.description}>
@@ -25,10 +42,11 @@ const backHref = withBase('blog/')
       <h1 class="post-title">{post.data.title}</h1>
       <div class="post-meta">
         <time datetime={post.data.pubDate.toISOString()}>{formatted}</time>
-        {post.data.tags && post.data.tags.length > 0 && (
+        {minutes > 0 && <span class="post-reading">{readingLabel(minutes)}</span>}
+        {showTags && tags.length > 0 && (
           <span class="post-tags">
-            {post.data.tags.map((tag) => (
-              <span class="tag">#{tag}</span>
+            {tags.map((tag) => (
+              <a class="tag" href={tagHref(tag)}>#{tag}</a>
             ))}
           </span>
         )}
@@ -38,4 +56,17 @@ const backHref = withBase('blog/')
       <Content />
     </div>
   </article>
+  {related.length > 0 && (
+    <section class="related-posts" aria-label="相关文章">
+      <h2>相关文章</h2>
+      <ul class="post-list is-rows">
+        {related.map(({ post: item }) => (
+          <li class="post-card">
+            <h3><a href={postHref(item.id)}>{item.data.title}</a></h3>
+            {item.data.description && <p class="post-description">{item.data.description}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>

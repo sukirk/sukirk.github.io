@@ -1,0 +1,24 @@
+---
+import { aboutHref } from '../lib/paths'
+import { authorName, site } from '../lib/site'
+
+const author = authorName()
+const bio = site.settings.bio || site.description
+const avatar = site.settings.avatar
+---
+
+<section class="home-about-card" aria-label="关于作者">
+  <div class="home-about-head">
+    {avatar ? (
+      <img class="home-about-avatar" src={avatar} alt="" loading="lazy" decoding="async" />
+    ) : (
+      <span class="home-about-avatar" aria-hidden="true">{(author || 'A').trim().slice(0, 1).toUpperCase()}</span>
+    )}
+    <div>
+      <p class="site-kicker">关于</p>
+      <h2>{author}</h2>
+    </div>
+  </div>
+  <p class="home-about-bio">{bio}</p>
+  <a class="button" href={aboutHref()}>了解更多 →</a>
+</section>
